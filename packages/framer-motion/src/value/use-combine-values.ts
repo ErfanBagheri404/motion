@@ -35,6 +35,14 @@ export function useCombineMotionValues<R>(
         const scheduleUpdate = () => frame.preRender(updateValue, false, true)
         const subscriptions = values.map((v) => v.on("change", scheduleUpdate))
 
+        // Flush any pending update that may have been scheduled before this
+        // effect ran (or canceled by a previous cleanup). Without this, a value
+        // updated inside an effect can leave the derived value stale: under
+        // React 18 Strict Mode the mount -> unmount -> remount cycle cancels
+        // the queued frame update, and re-subscribing without re-rendering
+        // never re-flushes it.
+        updateValue()
+
         return () => {
             subscriptions.forEach((unsubscribe) => unsubscribe())
             cancelFrame(updateValue)
