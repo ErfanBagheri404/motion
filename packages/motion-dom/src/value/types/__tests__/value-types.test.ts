@@ -39,8 +39,27 @@ describe("findValueType", () => {
         expect(findValueType("rgba(0, 0, 0, 0)")).toBe(color)
         expect(findValueType("hsla(0, 0, 0, 0)")).toBe(color)
         expect(findValueType("#fff scale(1)")).toBe(complex)
-    })
-})
+            })
+        })
+
+        describe("complex", () => {
+            it("Tokenises matrix3d without splitting the number in the function name", () => {
+                const value = "matrix3d(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)"
+                const parsed = complex.parse(value)
+                expect(parsed.length).toBe(16)
+                expect(parsed.every((v) => v === 0)).toBe(true)
+            })
+
+            it("Tokenises scale3d and translate3d the same way", () => {
+                expect(complex.parse("scale3d(1, 2, 3)")).toEqual([1, 2, 3])
+                expect(complex.parse("translate3d(10px, 20px, 0)")).toEqual([10, 20, 0])
+            })
+
+            it("Still parses units and plain numbers", () => {
+                expect(complex.parse("rotate(45deg)")).toEqual([45])
+                expect(complex.parse("calc(100% - 20px)")).toEqual([100, 20])
+            })
+        })
 
 describe("getValueAsType", () => {
     it("Correctly returns only numbers as the provided ValueType", () => {

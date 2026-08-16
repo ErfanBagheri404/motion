@@ -40,8 +40,10 @@ export interface ComplexValueInfo {
 }
 
 // this regex consists of the `singleCssVariableRegex|rgbHSLValueRegex|digitRegex`
+// The digit alternative uses a lookbehind so digits inside function names
+// (e.g. `matrix3d`, `scale3d`, `translate3d`) are not tokenised as numbers.
 const complexRegex =
-    /var\s*\(\s*--(?:[\w-]+\s*|[\w-]+\s*,(?:\s*[^)(\s]|\s*\((?:[^)(]|\([^)(]*\))*\))+\s*)\)|#[\da-f]{3,8}|(?:rgb|hsl)a?\((?:-?[\d.]+%?[,\s]+){2}-?[\d.]+%?\s*(?:[,/]\s*)?(?:\b\d+(?:\.\d+)?|\.\d+)?%?\)|-?(?:\d+(?:\.\d+)?|\.\d+)/giu
+    /var\s*\(\s*--(?:[\w-]+\s*|[\w-]+\s*,(?:\s*[^)(\s]|\s*\((?:[^)(]|\([^)(]*\))*\))+\s*)\)|#[\da-f]{3,8}|(?:rgb|hsl)a?\((?:-?[\d.]+%?[,\s]+){2}-?[\d.]+%?\s*(?:[,/]\s*)?(?:\b\d+(?:\.\d+)?|\.\d+)?%?\)|(?<![a-zA-Z])-?(?:\d+(?:\.\d+)?|\.\d+)/giu
 
 export function analyseComplexValue(
     value: AnyResolvedKeyframe
